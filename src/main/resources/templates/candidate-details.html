@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Candidate Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-4">
+
+        <div class="row">
+            <!-- Candidate details -->
+            <div class="col-md-12">
+                <h2>Candidate Information</h2>
+                <hr>
+
+                <div class="row">
+                    <!-- Personal Information -->
+                    <div class="col-md-6">
+                        <h5>I. Personal Information</h5>
+                        <p><strong>Full Name:</strong> <span th:text="${candidate.fullName}"></span></p>
+                        <p><strong>D.O.B:</strong> <span th:text="${candidate.dob}" ></span></p>
+                        <p><strong>Phone Number:</strong> <span th:text="${candidate.phone}"></span></p>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="col-md-6">
+                        <p><strong>Email:</strong> <span th:text="${candidate.email}"></span></p>
+                        <p><strong>Address:</strong> <span th:text="${candidate.address}"></span></p>
+                        <p><strong>Gender:</strong> <span th:text="${candidate.gender}"></span></p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="row">
+                    <!-- Professional Information -->
+                    <div class="col-md-6">
+                        <h5>II. Professional Information</h5>
+                        <p><strong>CV Attachment:</strong> 
+                            <a th:href="@{/cv/{id}(id=${candidate.candidateId})}" target="_blank" th:text="${candidate.cv}"></a>
+                        </p>
+                        <p><strong>Position:</strong> <span th:text="${candidate.position}"></span></p>
+                        <p><strong>Skills:</strong>
+                            <span th:each="skill : ${candidate.skills}" class="badge bg-secondary" th:text="${skill}"></span>
+                        </p>
+                        <p><strong>Recruiter:</strong> <span th:text="${candidate.recruiter}"></span></p>
+                    </div>
+
+                    <!-- Status and Experience -->
+                    <div class="col-md-6">
+                        <p><strong>Status:</strong> <span th:text="${candidate.status}"></span></p>
+                        <p><strong>Year of Experience:</strong> <span th:text="${candidate.yearOfExp}"></span></p>
+                        <p><strong>Highest Level:</strong> <span th:text="${candidate.level}"></span></p>
+                        <p><strong>Note:</strong> <span th:text="${candidate.note != null ? candidate.note : 'N/A'}"></span></p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between">
+                    <a th:href="@{/candidates/list}" class="btn btn-secondary">Go Back</a>
+                    <a th:href="@{/candidates/{id}/edit(id=${candidate.candidateId})}" class="btn btn-primary">Edit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

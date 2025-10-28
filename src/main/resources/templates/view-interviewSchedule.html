@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Homepage</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userIcon = document.querySelector('.user-icon');
+            userIcon.addEventListener('click', function() {
+                this.classList.toggle('active');
+            });
+        });
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 220px;
+            background-color: #f7f7f7;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .navbar-vertical {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            width: 100%;
+            text-align: center;
+            padding: 15px 0;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .menu-item i {
+            font-size: 20px;
+            margin-right: 10px;
+            color: #333;
+        }
+
+        .menu-item p {
+            margin: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .menu-item:hover {
+            background-color: #e0e0e0;
+            color: #000;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            background-color: #e6f0f9;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            padding: 10px 20px;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            position: relative;
+            gap: 10px;
+        }
+
+        .user-icon {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .user-icon i {
+            font-size: 24px;
+        }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            top: 35px;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            width: 150px;
+            border-radius: 4px;
+            z-index: 100;
+        }
+
+        .dropdown ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .dropdown ul li {
+            padding: 10px;
+            text-align: center;
+        }
+
+        .dropdown ul li a {
+            text-decoration: none;
+            color: #333;
+            display: block;
+        }
+
+        .user-icon.active .dropdown {
+            display: block;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-container input[type="text"] {
+            flex: 2;
+        }
+
+        .search-container select, .search-container button {
+            flex: 1;
+        }
+
+        .table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        .table th, .table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .table th {
+            background-color: #f1f1f1;
+            font-weight: bold;
+        }
+
+        .table td a {
+            text-decoration: none;
+            color: #007bff;
+            margin-right: 10px;
+        }
+
+        .table td a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <aside class="sidebar">
+        <div class="logo">
+            <span>DEV</span>
+        </div>
+        <div class="navbar-vertical">
+            <div class="menu-item" onclick="location.href='/home'">
+                <i class="fas fa-home"></i>
+                <p>Homepage</p>
+            </div>
+            <div class="menu-item" onclick="location.href='/candidates/list'">
+                <i class="fas fa-users"></i>
+                <p>Candidate</p>
+            </div>
+            <div class="menu-item" onclick="location.href='/job'">
+                <i class="fas fa-briefcase"></i>
+                <p>Job</p>
+            </div>
+            <div class="menu-item" onclick="location.href='/view-interviewSchedule'">
+                <i class="fas fa-comments"></i>
+                <p>Interview</p>
+            </div>
+            <div class="menu-item" onclick="location.href='offer/list'">
+                <i class="fas fa-file-alt"></i>
+                <p>Offer</p>
+            </div>
+            <div class="menu-item" onclick="location.href='api/user/list'">
+                <i class="fas fa-users"></i>
+                <p>User</p>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="header">
+            <h1>Homepage</h1>
+            <div class="user-menu">
+                <span>Account</span>
+                <div class="user-icon">
+                    <i class="fas fa-user-circle"></i>
+                    <div class="dropdown">
+                        <ul>
+                            <li><a href="#">User management</a></li>
+                            <li><a href="#">My account</a></li>
+                            <li><a href="#">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="content">
+            <h2>Interview Schedule</h2>
+            <div class="search-container">
+                <input type="text" id="searchBox" placeholder="Search name/interviewer/schedule" class="form-control" style="flex: 2;">
+                <select class="form-control" id="assignee" name="creator.id" required style="flex: 1;">
+                    <option value="" disabled selected>Interviewer</option>
+                    <option th:each="creator : ${users}" th:value="${creator.id}" th:text="${creator.name != null ? creator.name : 'No recruiter'}"></option>
+                </select>
+                <select id="roleFilter" class="form-control" style="flex: 1;">
+                    <option value="">Status</option>
+                    <option value="OPEN">OPEN</option>
+                    <option value="FAIL">FAIL</option>
+                    <option value="PASS">PASS</option>
+                    <option value="CANCEL">CANCEL</option>
+                </select>
+                <button class="btn btn-primary" onclick="searchInterviewSchedules()">Search</button>
+            </div>
+
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Candidate Name</th>
+                    <th>Schedule</th>
+                    <th>Interviewer</th>
+                    <th>Result</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="interviewSchedule : ${interviewSchedules}">
+                    <td th:text="${interviewSchedule.title}">Interview Title</td>
+                    <td th:text="${interviewSchedule.candidate != null ? interviewSchedule.candidate.fullName : 'Unknown'}">Candidate Name</td>
+                    <td th:text="${interviewSchedule.interviewDay + ' ' + interviewSchedule.startTime + ' ' + interviewSchedule.endTime}">Schedule</td>
+                    <td th:text="${interviewSchedule.creator != null ? interviewSchedule.creator.name : 'Unknown'}">Interviewer</td>
+                    <td th:text="${interviewSchedule.status != null ? interviewSchedule.status : 'N/A'}">Result</td>
+                    <td th:text="${interviewSchedule.candidate != null ? interviewSchedule.candidate.status : 'Unknown'}">Status</td>
+                    <td>
+                        <a th:href="@{/edit-interviewSchedule/{id}(id=${interviewSchedule.id})}" title="Edit"><i class="fas fa-pencil-alt"></i></a>
+                        <a th:href="@{/interviewSchedule/view/{id}(id=${interviewSchedule.id})}" title="View"><i class="fas fa-eye"></i></a>
+
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <a th:href="@{/create-interviewSchedule}" class="btn btn-primary">Create New Interview Schedule</a>
+        </section>
+    </main>
+</div>
+<script>
+    function searchInterviewSchedules() {
+        const searchQuery = document.getElementById('searchBox').value;
+        const assignee = document.getElementById('assignee').value;
+        const roleFilter = document.getElementById('roleFilter').value;
+        window.location.href = `/search?query=${encodeURIComponent(searchQuery)}&assignee=${encodeURIComponent(assignee)}&role=${encodeURIComponent(roleFilter)}`;
+    }
+</script>
+
+</body>
+</html>
