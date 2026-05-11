@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Management</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: Arial, sans-serif;
+        }
+        .wrapper {
+            max-width: 1200px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Job Management</h2>
+            <p class="text-muted mb-0">Track open positions and keep job information consistent.</p>
+        </div>
+        <div>
+            <a th:href="@{/home}" class="btn btn-outline-secondary mr-2">Home</a>
+            <a th:href="@{/job/create}" class="btn btn-primary">Create Job</a>
+        </div>
+    </div>
+
+    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/job/import}" method="post" enctype="multipart/form-data" class="form-row mb-4">
+        <div class="col-md-8 mb-2">
+            <input type="file" class="form-control" name="file" accept=".xlsx,.xls" required>
+        </div>
+        <div class="col-md-4 mb-2">
+            <button type="submit" class="btn btn-outline-primary btn-block">Import Jobs Excel</button>
+        </div>
+    </form>
+
+    <form th:action="@{/job}" method="get" class="form-row mb-4">
+        <div class="col-md-5 mb-2">
+            <input type="text" class="form-control" name="jobTitle" placeholder="Search by job title" th:value="${jobTitle}">
+        </div>
+        <div class="col-md-3 mb-2">
+            <select class="form-control" name="jobStatus">
+                <option value="">All status</option>
+                <option th:each="status : ${jobStatuses}"
+                        th:value="${status.name()}"
+                        th:text="${status.name()}"
+                        th:selected="${selectedJobStatus == status.name()}"></option>
+            </select>
+        </div>
+        <div class="col-md-4 mb-2 d-flex">
+            <button type="submit" class="btn btn-primary mr-2 flex-fill">Filter</button>
+            <a th:href="@{/job}" class="btn btn-outline-secondary flex-fill">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="thead-light">
+            <tr>
+                <th>Title</th>
+                <th>Skills</th>
+                <th>Salary Range</th>
+                <th>Period</th>
+                <th>Status</th>
+                <th class="text-center">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(jobs)}">
+                <td colspan="6" class="text-center text-muted">No job found.</td>
+            </tr>
+            <tr th:each="job : ${jobs}">
+                <td th:text="${job.jobTitle}"></td>
+                <td th:text="${job.skillsRequire != null ? #strings.listJoin(job.skillsRequire, ', ') : '-'}"></td>
+                <td th:text="${job.minSalary + ' - ' + job.maxSalary}"></td>
+                <td th:text="${job.startDate + ' to ' + job.endDate}"></td>
+                <td th:text="${job.jobStatus}"></td>
+                <td class="text-center">
+                    <a th:href="@{/job/view/{id}(id=${job.id})}" class="btn btn-sm btn-outline-info mr-1">View</a>
+                    <a th:href="@{/job/edit/{id}(id=${job.id})}" class="btn btn-sm btn-outline-primary mr-1">Edit</a>
+                    <a th:href="@{/job/delete/{id}(id=${job.id})}"
+                       class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('Delete this job?');">Delete</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
