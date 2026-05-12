@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Interview Schedule</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f4f7f9;
+            font-family: Arial, sans-serif;
+        }
+        .card-box {
+            max-width: 980px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+        .detail-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 14px 16px;
+        }
+        .detail-item strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="card-box">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Interview Schedule Detail</h2>
+            <p class="text-muted mb-0">Review the full schedule, assignees, and current result.</p>
+        </div>
+        <div>
+            <a th:href="@{/edit-interviewSchedule/{id}(id=${interviewSchedule.id})}" class="btn btn-primary mr-2">Edit</a>
+            <a th:href="@{/view-interviewSchedule}" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
+
+    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="detail-grid">
+        <div class="detail-item">
+            <strong>Schedule Title</strong>
+            <span th:text="${interviewSchedule.title}"></span>
+        </div>
+        <div class="detail-item">
+            <strong>Candidate Name</strong>
+            <span th:text="${interviewSchedule.candidate != null ? interviewSchedule.candidate.fullName : 'Unknown'}"></span>
+        </div>
+        <div class="detail-item">
+            <strong>Interview Time</strong>
+            <span th:text="${interviewSchedule.interviewDay + ' ' + interviewSchedule.startTime + ' - ' + interviewSchedule.endTime}"></span>
+        </div>
+        <div class="detail-item">
+            <strong>Recruiter Owner</strong>
+            <span th:text="${interviewSchedule.creator != null ? interviewSchedule.creator.name : 'Unknown'}"></span>
+        </div>
+        <div class="detail-item">
+            <strong>Assignee</strong>
+            <span th:if="${#lists.isEmpty(assignees)}">-</span>
+            <span th:each="detail, stat : ${assignees}"
+                  th:text="${detail.nameInterviewer + (!stat.last ? ', ' : '')}"></span>
+        </div>
+        <div class="detail-item">
+            <strong>Location</strong>
+            <span th:text="${interviewSchedule.location != null && !interviewSchedule.location.isBlank() ? interviewSchedule.location : '-'}"></span>
+        </div>
+        <div class="detail-item">
+            <strong>Interview Result</strong>
+            <span th:text="${interviewSchedule.status != null ? interviewSchedule.status : 'OPEN'}"></span>
+        </div>
+        <div class="detail-item">
+            <strong>Candidate Status</strong>
+            <span th:text="${interviewSchedule.candidate != null ? interviewSchedule.candidate.status : 'Unknown'}"></span>
+        </div>
+        <div class="detail-item">
+            <strong>Meeting ID</strong>
+            <span th:text="${interviewSchedule.meetingId != null && !interviewSchedule.meetingId.isBlank() ? interviewSchedule.meetingId : '-'}"></span>
+        </div>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+            <strong>Notes</strong>
+            <span th:text="${interviewSchedule.note != null && !interviewSchedule.note.isBlank() ? interviewSchedule.note : '-'}"></span>
+        </div>
+    </div>
+
+    <form th:if="${interviewSchedule.status == null or interviewSchedule.status.name() == 'OPEN' or interviewSchedule.status.name() == 'IN_PROGRESS'}"
+          th:action="@{/interviewSchedule/{id}/submit-result(id=${interviewSchedule.id})}"
+          method="post"
+          class="mt-4">
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label>Submit Result</label>
+                <select class="form-control" name="result" required>
+                    <option value="">Select result...</option>
+                    <option value="PASS">PASS</option>
+                    <option value="FAIL">FAIL</option>
+                    <option value="CANCEL">CANCEL</option>
+                </select>
+            </div>
+            <div class="form-group col-md-8">
+                <label>Result Note</label>
+                <input type="text" class="form-control" name="note" th:value="${interviewSchedule.note}">
+            </div>
+        </div>
+        <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-success">Submit Result</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>

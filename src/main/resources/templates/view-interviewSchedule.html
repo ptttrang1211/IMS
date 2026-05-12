@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Schedule</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        body {
+            background-color: #f5f7fa;
+            font-family: Arial, sans-serif;
+        }
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 220px;
+            background: #f7f7f7;
+            padding: 20px;
+        }
+        .menu-item {
+            display: block;
+            padding: 12px 0;
+            color: #333;
+            text-decoration: none;
+        }
+        .menu-item:hover {
+            color: #007bff;
+            text-decoration: none;
+        }
+        .content {
+            flex: 1;
+            padding: 24px;
+        }
+        .card-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+        .table td, .table th {
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h4>DEV</h4>
+        <a class="menu-item" th:href="@{/home}"><i class="fas fa-home"></i> Homepage</a>
+        <a class="menu-item" th:href="@{/candidates/list}"><i class="fas fa-users"></i> Candidate</a>
+        <a class="menu-item" th:href="@{/job}"><i class="fas fa-briefcase"></i> Job</a>
+        <a class="menu-item" th:href="@{/view-interviewSchedule}"><i class="fas fa-comments"></i> Interview</a>
+        <a class="menu-item" th:href="@{/offers}"><i class="fas fa-file-alt"></i> Offer</a>
+        <a class="menu-item" th:href="@{/api/user/list}"><i class="fas fa-user"></i> User</a>
+    </aside>
+
+    <main class="content">
+        <div class="card-box">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">Interview Schedule</h2>
+                    <p class="text-muted mb-0">Manage interview planning, interviewer assignment, and result tracking.</p>
+                </div>
+                <div>
+                    <a th:href="@{/interviewSchedule/calendar}" class="btn btn-outline-primary mr-2">Calendar View</a>
+                    <a th:href="@{/create-interviewSchedule}" class="btn btn-primary">Create New Interview Schedule</a>
+                </div>
+            </div>
+
+            <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/search}" method="get" class="form-row mb-4">
+                <div class="col-md-5 mb-2">
+                    <input type="text"
+                           class="form-control"
+                           name="query"
+                           placeholder="Search title, candidate, recruiter"
+                           th:value="${query}">
+                </div>
+                <div class="col-md-3 mb-2">
+                    <select class="form-control" name="creator.id">
+                        <option value="">Recruiter owner</option>
+                        <option th:each="creator : ${users}"
+                                th:value="${creator.id}"
+                                th:text="${creator.name}"
+                                th:selected="${selectedCreatorId != null and selectedCreatorId == creator.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <select class="form-control" name="status">
+                        <option value="">Interview status</option>
+                        <option value="OPEN" th:selected="${selectedStatus == 'OPEN'}">OPEN</option>
+                        <option value="IN_PROGRESS" th:selected="${selectedStatus == 'IN_PROGRESS'}">IN_PROGRESS</option>
+                        <option value="FAIL" th:selected="${selectedStatus == 'FAIL'}">FAIL</option>
+                        <option value="PASS" th:selected="${selectedStatus == 'PASS'}">PASS</option>
+                        <option value="CANCEL" th:selected="${selectedStatus == 'CANCEL'}">CANCEL</option>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2 d-flex">
+                    <button type="submit" class="btn btn-primary mr-2 flex-fill">Search</button>
+                    <a th:href="@{/view-interviewSchedule}" class="btn btn-outline-secondary flex-fill">Reset</a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="thead-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Candidate</th>
+                        <th>Schedule</th>
+                        <th>Assignee</th>
+                        <th>Owner</th>
+                        <th>Interview Result</th>
+                        <th>Candidate Status</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(interviewSchedules)}">
+                        <td colspan="8" class="text-center text-muted">No interview schedule found.</td>
+                    </tr>
+                    <tr th:each="interviewSchedule : ${interviewSchedules}">
+                        <td th:text="${interviewSchedule.title}">Interview Title</td>
+                        <td th:text="${interviewSchedule.candidate != null ? interviewSchedule.candidate.fullName : 'Unknown'}">Candidate Name</td>
+                        <td th:text="${interviewSchedule.interviewDay + ' ' + interviewSchedule.startTime + ' - ' + interviewSchedule.endTime}">Schedule</td>
+                        <td>
+                            <span th:if="${#lists.isEmpty(interviewSchedule.interviewScheduleDetails)}">-</span>
+                            <span th:each="detail, stat : ${interviewSchedule.interviewScheduleDetails}"
+                                  th:text="${detail.nameInterviewer + (!stat.last ? ', ' : '')}"></span>
+                        </td>
+                        <td th:text="${interviewSchedule.creator != null ? interviewSchedule.creator.name : 'Unknown'}">Owner</td>
+                        <td th:text="${interviewSchedule.status != null ? interviewSchedule.status : 'OPEN'}">Result</td>
+                        <td th:text="${interviewSchedule.candidate != null ? interviewSchedule.candidate.status : 'Unknown'}">Status</td>
+                        <td class="text-center">
+                            <a th:href="@{/edit-interviewSchedule/{id}(id=${interviewSchedule.id})}" class="mr-2" title="Edit">
+                                <i class="fas fa-pencil-alt"></i>
+                            </a>
+                            <a th:href="@{/interviewSchedule/view/{id}(id=${interviewSchedule.id})}" title="View">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

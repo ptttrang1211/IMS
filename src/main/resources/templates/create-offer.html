@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Offer</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .form-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .form-group label {
+            font-weight: bold;
+        }
+        .interviewer-tag {
+            display: inline-block;
+            background-color: #007bff;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-right: 5px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="form-container mt-5">
+        <h2 class="text-center mb-4">Create Offer</h2>
+
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <div class="text-right mb-3">
+            <a th:href="@{/offers}" class="btn btn-outline-secondary btn-sm">Back to offer list</a>
+        </div>
+
+        <form method="post" th:action="@{/offers}" th:object="${offer}">
+            <div class="form-group">
+                <label for="candidateSelect">Candidate</label>
+                <select id="candidateSelect" class="form-control" th:field="*{candidate.candidateId}" required>
+                    <option value="">Select candidate</option>
+                    <option th:each="candidate : ${candidates}"
+                            th:value="${candidate.candidateId}"
+                            th:text="${candidate.fullName + ' - ' + (candidate.interviewSchedule != null ? candidate.interviewSchedule.title : 'No interview schedule')}">
+                    </option>
+                </select>
+                <small class="form-text text-muted">Chỉ hiển thị candidate đã pass interview và chưa có offer.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="interviewStatus">Interview Status</label>
+                <input type="text" id="interviewStatus" class="form-control" readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="interviewNotes">Interview Notes</label>
+                <textarea id="interviewNotes" class="form-control" rows="3" readonly></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Interviewers</label>
+                <div id="interviewersContainer" class="form-control" style="min-height: 42px;"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label for="position">Position</label>
+                    <select id="position" class="form-control" th:field="*{position}" required>
+                        <option value="">Select position</option>
+                        <option th:each="position : ${positions}" th:value="${position}" th:text="${position}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group col-md-6">
+                    <label for="salary">Salary</label>
+                    <input type="number" id="salary" class="form-control" th:field="*{salary}" min="1" step="0.01" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label for="contractType">Contract Type</label>
+                    <select id="contractType" class="form-control" th:field="*{contractType}">
+                        <option value="">Select contract type</option>
+                        <option th:each="contractType : ${contractTypes}" th:value="${contractType}" th:text="${contractType}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group col-md-4">
+                    <label for="levelExp">Level</label>
+                    <select id="levelExp" class="form-control" th:field="*{levelExp}">
+                        <option value="">Select level</option>
+                        <option th:each="level : ${levels}" th:value="${level}" th:text="${level}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group col-md-4">
+                    <label for="department">Department</label>
+                    <select id="department" class="form-control" th:field="*{department}">
+                        <option value="">Select department</option>
+                        <option th:each="department : ${departments}" th:value="${department}" th:text="${department}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label for="dueDate">Due Date</label>
+                    <input type="date" id="dueDate" class="form-control" th:field="*{dueDate}">
+                </div>
+
+                <div class="form-group col-md-4">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" class="form-control" th:field="*{startDate}">
+                </div>
+
+                <div class="form-group col-md-4">
+                    <label for="endDate">End Date</label>
+                    <input type="date" id="endDate" class="form-control" th:field="*{endDate}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="approver">Approver</label>
+                <select id="approver" class="form-control" th:field="*{approver.id}">
+                    <option value="">Select approver (optional)</option>
+                    <option th:each="approver : ${approvers}" th:value="${approver.id}" th:text="${approver.name + ' - ' + approver.role}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="note">Offer Note</label>
+                <textarea id="note" class="form-control" rows="3" th:field="*{note}" placeholder="Optional note for this offer"></textarea>
+            </div>
+
+            <div class="form-group text-center">
+                <button type="submit" class="btn btn-primary" th:disabled="${#lists.isEmpty(candidates)}">Create Offer</button>
+                <a th:href="@{/offers}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const candidateSelect = document.getElementById('candidateSelect');
+    const interviewStatusInput = document.getElementById('interviewStatus');
+    const interviewNotesInput = document.getElementById('interviewNotes');
+    const interviewersContainer = document.getElementById('interviewersContainer');
+
+    function clearInterviewDetails() {
+        interviewStatusInput.value = '';
+        interviewNotesInput.value = '';
+        interviewersContainer.innerHTML = '';
+    }
+
+    function loadCandidateDetails(candidateId) {
+        if (!candidateId) {
+            clearInterviewDetails();
+            return;
+        }
+
+        fetch('/offers/candidate-details/' + candidateId)
+            .then(response => response.json())
+            .then(data => {
+                interviewStatusInput.value = data.interviewStatus || '';
+                interviewNotesInput.value = data.interviewNotes || '';
+
+                interviewersContainer.innerHTML = '';
+                (data.interviewers || []).forEach(function(interviewer) {
+                    const interviewerElement = document.createElement('span');
+                    interviewerElement.className = 'interviewer-tag';
+                    interviewerElement.textContent = interviewer;
+                    interviewersContainer.appendChild(interviewerElement);
+                });
+            })
+            .catch(() => clearInterviewDetails());
+    }
+
+    candidateSelect.addEventListener('change', function() {
+        loadCandidateDetails(this.value);
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        loadCandidateDetails(candidateSelect.value);
+    });
+</script>
+</body>
+</html>

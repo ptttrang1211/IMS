@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Homepage</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background:
+              radial-gradient(circle at top left, #dff3ff 0%, transparent 30%),
+              radial-gradient(circle at top right, #f9ead9 0%, transparent 26%),
+              linear-gradient(135deg, #eef6fb 0%, #f7f3ec 100%);
+      color: #183153;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      border-right: 1px solid rgba(24, 49, 83, 0.08);
+    }
+
+    .logo {
+      font-size: 26px;
+      font-weight: bold;
+      padding: 10px 12px 24px;
+      text-align: left;
+      letter-spacing: 1px;
+    }
+
+    .navbar-vertical {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .navbar-vertical .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
+      border-radius: 14px;
+      text-decoration: none;
+      color: #183153;
+      box-sizing: border-box;
+    }
+
+    .navbar-vertical .menu-item i {
+      font-size: 18px;
+      width: 22px;
+    }
+
+    .navbar-vertical .menu-item:hover {
+      background-color: #eef4f9;
+      transform: translateX(4px);
+    }
+
+    .navbar-vertical .menu-item.active {
+      background: linear-gradient(135deg, #183153 0%, #2b5876 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 24px rgba(24, 49, 83, 0.18);
+    }
+
+    .navbar-vertical .menu-item.disabled {
+      opacity: 0.55;
+      cursor: default;
+      background-color: rgba(24, 49, 83, 0.04);
+    }
+
+    .navbar-vertical .menu-item.disabled:hover {
+      transform: none;
+      background-color: rgba(24, 49, 83, 0.04);
+    }
+
+    .menu-copy p {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .menu-copy small {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      opacity: 0.72;
+    }
+
+    .main-content {
+      flex-grow: 1;
+      padding: 26px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 22px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(24, 49, 83, 0.08);
+      box-shadow: 0 10px 30px rgba(24, 49, 83, 0.08);
+      border-radius: 20px;
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      position: relative;
+      gap: 12px;
+    }
+
+    .user-summary {
+      text-align: right;
+    }
+
+    .user-summary strong,
+    .user-summary span {
+      display: block;
+    }
+
+    .user-summary strong {
+      font-size: 14px;
+    }
+
+    .user-summary span {
+      font-size: 12px;
+      opacity: 0.72;
+    }
+
+    .user-icon {
+      cursor: pointer;
+      position: relative;
+    }
+
+    .user-icon i {
+      font-size: 24px;
+      margin-left: 10px;
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 35px;
+      right: 0;
+      background-color: #fff;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.16);
+      width: 190px;
+      border-radius: 12px;
+      border: 1px solid rgba(24, 49, 83, 0.08);
+      z-index: 10;
+    }
+
+    .dropdown ul {
+      list-style: none;
+      padding: 8px 0;
+      margin: 0;
+    }
+
+    .dropdown ul li {
+      padding: 0 10px;
+    }
+
+    .dropdown ul li a,
+    .dropdown ul li button {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      text-decoration: none;
+      color: #183153;
+      text-align: left;
+      background: none;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .dropdown ul li a:hover,
+    .dropdown ul li button:hover {
+      background-color: #eef4f9;
+    }
+
+    .user-icon.active .dropdown {
+      display: block;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    .hero-card,
+    .status-card,
+    .quick-links,
+    .module-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(24, 49, 83, 0.08);
+      border-radius: 24px;
+      box-shadow: 0 14px 36px rgba(24, 49, 83, 0.08);
+    }
+
+    .hero-card {
+      padding: 30px;
+    }
+
+    .hero-card h2 {
+      margin: 0 0 12px;
+      font-size: 34px;
+      line-height: 1.15;
+    }
+
+    .hero-card p {
+      margin: 0 0 22px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: rgba(24, 49, 83, 0.8);
+      max-width: 680px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-link:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #183153 0%, #2b5876 100%);
+      color: white;
+      box-shadow: 0 10px 22px rgba(24, 49, 83, 0.18);
+    }
+
+    .btn-secondary {
+      background: #eef4f9;
+      color: #183153;
+    }
+
+    .status-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .status-card h3 {
+      margin: 0 0 18px;
+      font-size: 18px;
+    }
+
+    .status-item {
+      padding: 14px 0;
+      border-top: 1px solid rgba(24, 49, 83, 0.08);
+    }
+
+    .status-item:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .status-label {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.65;
+      margin-bottom: 4px;
+    }
+
+    .status-value {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    .quick-links {
+      padding: 24px;
+    }
+
+    .quick-links h3 {
+      margin: 0 0 18px;
+      font-size: 18px;
+    }
+
+    .quick-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quick-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #f6f9fc;
+      text-decoration: none;
+      color: #183153;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .quick-item:hover {
+      transform: translateX(4px);
+      background: #edf4fa;
+    }
+
+    .modules {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .module-card {
+      padding: 22px;
+    }
+
+    .module-card h4 {
+      margin: 14px 0 8px;
+      font-size: 18px;
+    }
+
+    .module-card p {
+      margin: 0 0 18px;
+      color: rgba(24, 49, 83, 0.78);
+      line-height: 1.5;
+    }
+
+    .module-icon {
+      width: 48px;
+      height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #dff3ff 0%, #fce9d3 100%);
+      color: #183153;
+      font-size: 20px;
+    }
+
+    .module-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #183153;
+      font-weight: 600;
+    }
+
+    .module-waiting {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #f3f0ea;
+      color: #8a6b3d;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 980px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: auto;
+        height: auto;
+      }
+
+      .hero,
+      .grid,
+      .modules {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const userIcon = document.querySelector('.user-icon');
+      if (userIcon) {
+        userIcon.addEventListener('click', function() {
+          this.classList.toggle('active');
+        });
+      }
+    });
+  </script>
+</head>
+<body>
+<div class="container">
+  <aside class="sidebar">
+    <div class="logo">
+      <span>DEV IMS</span>
+    </div>
+
+    <div class="navbar-vertical">
+      <a class="menu-item active" th:href="@{/home}">
+        <i class="fas fa-home"></i>
+        <div class="menu-copy">
+          <p>Homepage</p>
+          <small>Dashboard tổng quan</small>
+        </div>
+      </a>
+      <a class="menu-item" th:href="@{/candidates/list}">
+        <i class="fas fa-users"></i>
+        <div class="menu-copy">
+          <p>Candidate</p>
+          <small>Danh sách ứng viên</small>
+        </div>
+      </a>
+      <a class="menu-item" th:if="${canManageJobs}" th:href="@{/job}">
+        <i class="fas fa-briefcase"></i>
+        <div class="menu-copy">
+          <p>Job</p>
+          <small>Quản lý job đang tuyển</small>
+        </div>
+      </a>
+      <div class="menu-item disabled" th:unless="${canManageJobs}">
+        <i class="fas fa-briefcase"></i>
+        <div class="menu-copy">
+          <p>Job</p>
+          <small>Yêu cầu role Recruiter trở lên</small>
+        </div>
+      </div>
+      <a class="menu-item" th:href="@{/view-interviewSchedule}">
+        <i class="fas fa-comments"></i>
+        <div class="menu-copy">
+          <p>Interview</p>
+          <small>Lịch phỏng vấn</small>
+        </div>
+      </a>
+      <a class="menu-item" th:if="${canManageOffers}" th:href="@{/offers}">
+        <i class="fas fa-file-alt"></i>
+        <div class="menu-copy">
+          <p>Offer</p>
+          <small>Quản lý offer cho candidate pass interview</small>
+        </div>
+      </a>
+      <div class="menu-item disabled" th:unless="${canManageOffers}">
+        <i class="fas fa-file-alt"></i>
+        <div class="menu-copy">
+          <p>Offer</p>
+          <small>Yêu cầu role Recruiter trở lên</small>
+        </div>
+      </div>
+      <a class="menu-item" th:if="${canManageUsers}" th:href="@{/api/user/list}">
+        <i class="fas fa-id-badge"></i>
+        <div class="menu-copy">
+          <p>User</p>
+          <small>Quản lý tài khoản</small>
+        </div>
+      </a>
+      <div class="menu-item disabled" th:unless="${canManageUsers}">
+        <i class="fas fa-id-badge"></i>
+        <div class="menu-copy">
+          <p>User</p>
+          <small>Chỉ Admin hoặc Manager</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="header">
+      <div>
+        <h1 style="margin: 0; font-size: 28px;">Homepage</h1>
+        <p style="margin: 6px 0 0; opacity: 0.72;">Điểm vào trung tâm để chuyển sang các màn hình đang dùng được.</p>
+      </div>
+      <div class="user-menu">
+        <div class="user-summary">
+          <strong th:text="${currentUserName != null ? currentUserName : 'Account'}">Account</strong>
+          <span th:text="${currentUserRole != null ? currentUserRole : 'SIGNED_IN'}">SIGNED_IN</span>
+        </div>
+        <div class="user-icon">
+          <i class="fas fa-user-circle"></i>
+          <div class="dropdown">
+            <ul>
+              <li th:if="${canManageUsers}"><a th:href="@{/api/user/list}">User management</a></li>
+              <li><a th:href="@{/home}">My dashboard</a></li>
+              <li>
+                <form th:action="@{/logout}" method="post" style="margin: 0;">
+                  <button type="submit">Logout</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="content">
+      <div class="hero">
+        <div class="hero-card">
+          <h2>Điều hướng nhanh tới các màn tuyển dụng đang dùng được</h2>
+          <p>
+            Trang chủ này đã được nối lại theo các route hiện đang hoạt động thực tế trong project.
+            Các route đang được nối về những màn chạy được thật trong project, đồng thời mình cũng ẩn bớt những màn
+            không phù hợp với role hiện tại để tránh bấm vào link bị chặn.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-link btn-primary" th:href="@{/candidates/list}">
+              <i class="fas fa-users"></i>
+              <span>Open Candidates</span>
+            </a>
+            <a class="btn-link btn-secondary" th:href="@{/view-interviewSchedule}">
+              <i class="fas fa-comments"></i>
+              <span>Open Interviews</span>
+            </a>
+            <a class="btn-link btn-secondary" th:if="${canManageJobs}" th:href="@{/job}">
+              <i class="fas fa-briefcase"></i>
+              <span>Open Jobs</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="status-card">
+          <div>
+            <h3>Current Account</h3>
+            <div class="status-item">
+              <span class="status-label">Name</span>
+              <span class="status-value" th:text="${currentUserName != null ? currentUserName : 'N/A'}">N/A</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Email</span>
+              <span class="status-value" th:text="${currentUserEmail != null ? currentUserEmail : 'N/A'}">N/A</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Role</span>
+              <span class="status-value" th:text="${currentUserRole != null ? currentUserRole : 'N/A'}">N/A</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="quick-links">
+          <h3>Quick Links</h3>
+          <div class="quick-list">
+            <a class="quick-item" th:href="@{/candidates/list}">
+              <span>Candidate List</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a class="quick-item" th:href="@{/candidates/new}">
+              <span>Create Candidate</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a class="quick-item" th:href="@{/view-interviewSchedule}">
+              <span>Interview Schedule List</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a class="quick-item" th:href="@{/create-interviewSchedule}">
+              <span>Create Interview Schedule</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a class="quick-item" th:if="${canManageUsers}" th:href="@{/api/user/list}">
+              <span>User List</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a class="quick-item" th:if="${canManageUsers}" th:href="@{/api/user/create}">
+              <span>Create User</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a class="quick-item" th:if="${canManageJobs}" th:href="@{/job}">
+              <span>Job List</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a class="quick-item" th:if="${canManageJobs}" th:href="@{/job/create}">
+              <span>Create Job</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a class="quick-item" th:if="${canManageOffers}" th:href="@{/offers}">
+              <span>Offer List</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a class="quick-item" th:if="${canManageOffers}" th:href="@{/offers/create}">
+              <span>Create Offer</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="modules">
+          <div class="module-card">
+            <div class="module-icon"><i class="fas fa-user-friends"></i></div>
+            <h4>Candidate Module</h4>
+            <p>Quản lý danh sách ứng viên, xem chi tiết và tạo hồ sơ mới.</p>
+            <a class="module-link" th:href="@{/candidates/list}">
+              <span>Go to candidate UI</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="module-card">
+            <div class="module-icon"><i class="fas fa-calendar-check"></i></div>
+            <h4>Interview Module</h4>
+            <p>Theo dõi lịch phỏng vấn, tìm kiếm và chỉnh sửa lịch đã tạo.</p>
+            <a class="module-link" th:href="@{/view-interviewSchedule}">
+              <span>Go to interview UI</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="module-card">
+            <div class="module-icon"><i class="fas fa-briefcase"></i></div>
+            <h4>Job Module</h4>
+            <p>Tạo, lọc, xem chi tiết và cập nhật job với rule về ngày và salary range.</p>
+            <a class="module-link" th:if="${canManageJobs}" th:href="@{/job}">
+              <span>Go to job UI</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <span class="module-waiting" th:unless="${canManageJobs}">Recruiter, Manager, Admin only</span>
+          </div>
+
+          <div class="module-card">
+            <div class="module-icon"><i class="fas fa-user-shield"></i></div>
+            <h4>User Module</h4>
+            <p>Quản lý user nội bộ và kiểm tra nhanh role của tài khoản đang đăng nhập.</p>
+            <a class="module-link" th:if="${canManageUsers}" th:href="@{/api/user/list}">
+              <span>Go to user UI</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <span class="module-waiting" th:unless="${canManageUsers}">Admin, Manager only</span>
+          </div>
+
+          <div class="module-card">
+            <div class="module-icon"><i class="fas fa-file-signature"></i></div>
+            <h4>Offer Module</h4>
+            <p>Tạo offer từ candidate đã pass interview và xem nhanh thông tin interviewer liên quan.</p>
+            <a class="module-link" th:if="${canManageOffers}" th:href="@{/offers}">
+              <span>Go to offer UI</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <span class="module-waiting" th:unless="${canManageOffers}">Recruiter, Manager, Admin only</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
